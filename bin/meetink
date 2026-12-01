@@ -75,10 +75,16 @@ find_capture_binary() {
     return 1
 }
 
-# --- Locate a usable macOS SDK (prefers 15.x to avoid SDK/toolchain mismatches) ---
+# --- Locate the macOS SDK selected by the active Xcode/CLT toolchain ---
 find_sdk() {
+    local sdk
+    if sdk=$(xcrun --sdk macosx --show-sdk-path 2>/dev/null) && [[ -d "$sdk" ]]; then
+        echo "$sdk"
+        return 0
+    fi
+
     local sdk_root="/Library/Developer/CommandLineTools/SDKs"
-    # Prefer 15.x SDKs (most stable with current Swift CLI)
+    # Fall back for environments where xcrun cannot locate the SDK.
     for v in 15.5 15.4 15 14.5 14; do
         if [[ -d "$sdk_root/MacOSX${v}.sdk" ]]; then
             echo "$sdk_root/MacOSX${v}.sdk"
